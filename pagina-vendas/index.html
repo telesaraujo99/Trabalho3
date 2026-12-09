@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conta Clara</title>
+<meta name="claude:search" content="Página de vendas do Conta Clara, um sistema que calcula e organiza as contas de energia de cada unidade de um condomínio. Mostra um relatório anual interativo em barras, uma calculadora de conta com ICMS e iluminação pública, recursos, planos mensais, perguntas frequentes e um formulário de demonstração. Visual amarelo de medidor de luz, como uma landing page de software SaaS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a product landing page for síndicos and administradoras, confident and concrete
+   IDEA the printed energy bill and the yellow face of a light meter
+   PICTURE a live 12-month report of one apartment, bars above the average in red, figures beside it
+   COLOUR meter yellow field, ink near-black, bill-paper white, red for "acima da média"
+   TYPE Barlow Condensed (meter/bill lettering) + Barlow
+   LAYOUT yellow band: nav, title across the top, report card full width; phone: title, report, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15130e);--ink:light-dark(#17150f,#f3eee1);--mute:light-dark(#5d584b,#b4ad9c);--line:light-dark(#e6e0cf,#353124);--card:light-dark(#ffffff,#211e16);--soft:light-dark(#fbf7ea,#1b1912);--sun:#ffcf33;--dark:#17150f;--hot:light-dark(#d7381f,#ff6a4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,5.6vw,68px)}
+h2{font-size:clamp(32px,4vw,46px)}
+h3{font-size:24px}
+p{margin:0}
+a{color:inherit}
+.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.sun{background:var(--sun);color:var(--dark)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:8px;font:600 17px Barlow,sans-serif;text-decoration:none;border:2px solid var(--dark);cursor:pointer;white-space:nowrap}
+.btn.pri{background:var(--dark);color:var(--sun)}
+.btn.sec{background:transparent;color:var(--dark)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.btn.pri:hover{background:#000}
+.btn.sec:hover{background:#ffffff55}
+nav{display:flex;align-items:center;gap:12px 28px;flex-wrap:wrap;padding-bottom:clamp(28px,4vw,48px)}
+.logo{display:flex;align-items:center;gap:10px;font:700 26px "Barlow Condensed",sans-serif;text-decoration:none}
+.links{display:flex;gap:6px 22px;flex-wrap:wrap;margin-left:auto;font-weight:500}
+.links a{text-decoration:none;padding:6px 0}
+.links a:hover{text-decoration:underline}
+.head{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 48px;align-items:end;margin-bottom:32px}
+.head p{font-size:18px;max-width:34em}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.bill{background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 2px 0 #0002,0 18px 40px -24px #0006;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr)}
+.chart{padding:24px 24px 18px;border-right:1px dashed var(--line)}
+.bar-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.bar-top b{font:700 22px "Barlow Condensed",sans-serif}
+.seg{display:inline-flex;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{font:600 15px Barlow,sans-serif;background:none;color:var(--ink);border:0;min-height:40px;padding:0 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.plot{position:relative;height:250px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(3px,1vw,10px);align-items:end;border-bottom:1.5px solid var(--ink);margin-top:22px}
+.col{position:relative;height:100%;display:flex;align-items:flex-end}
+.b{width:100%;background:var(--ink);border-radius:4px 4px 0 0;transition:height .5s cubic-bezier(.2,.8,.2,1)}
+.col.up .b{background:var(--hot)}
+.col.ise .b{background:repeating-linear-gradient(135deg,var(--ink) 0 3px,transparent 3px 7px);border:1.5px solid var(--ink);border-bottom:0}
+.v{position:absolute;left:50%;transform:translateX(-50%);font-size:13px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;background:var(--card);padding:0 2px;border-radius:3px}
+.avg{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);pointer-events:none;transition:bottom .5s}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(3px,1vw,10px);font-size:13px;color:var(--mute);text-align:center;margin-top:6px}
+.key{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--ink)}
+.key i.r{background:var(--hot)}
+.key i.a{width:18px;height:0;border-top:2px dashed var(--ink);background:none;border-radius:0;vertical-align:4px}
+.key i.s{background:repeating-linear-gradient(135deg,var(--ink) 0 2px,transparent 2px 5px);border:1px solid var(--ink)}
+.figs{padding:24px;display:grid;gap:18px;align-content:start}
+.fig small{display:block;font-size:14px;color:var(--mute)}
+.fig strong{font:700 clamp(30px,3.4vw,40px)/1.1 "Barlow Condensed",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig em{font-style:normal;font-size:14px;color:var(--mute);display:block}
+.fig.hot strong{color:var(--hot)}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.sun .note{color:#4a4433}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:32px}
+.step{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:20px}
+.step svg{width:100%;height:120px;display:block;margin-bottom:14px}
+.step p{color:var(--mute);margin-top:8px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;margin-top:32px;align-items:start}
+.form{display:grid;gap:16px}
+label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+input,select{font:16px Barlow,sans-serif;width:100%;min-height:48px;padding:0 14px;border:1.5px solid var(--mute);border-radius:8px;background:var(--card);color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:500 15px Barlow,sans-serif;min-height:44px;padding:0 14px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;font-variant-numeric:tabular-nums;position:relative}
+.rec::before{content:"";position:absolute;left:0;right:0;top:-1px;height:8px;background:radial-gradient(circle at 8px -2px,var(--bg) 6px,transparent 6.5px) 0 0/16px 8px repeat-x}
+.rec table{width:100%;border-collapse:collapse}
+.rec td{padding:9px 0;border-bottom:1px dashed var(--line)}
+.rec td:last-child{text-align:right;white-space:nowrap}
+.rec td span{display:block;font-size:13px;color:var(--mute)}
+.rec .tot td{border:0;padding-top:14px;font:700 34px "Barlow Condensed",sans-serif}
+.err{color:var(--hot);font-weight:600;min-height:1.5em}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:12px;background:var(--sun);color:var(--dark)}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:32px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.feat div{background:var(--bg);padding:22px}
+.feat h3{font-size:22px;display:flex;gap:10px;align-items:center}
+.feat h3 svg{flex:none}
+.feat p{color:var(--mute);margin-top:6px}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px;align-items:stretch}
+.plan{border:1.5px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--card)}
+.plan.best{border:2.5px solid var(--dark);background:var(--sun);color:var(--dark)}
+.price{font:700 48px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.price small{font:500 16px Barlow,sans-serif}
+.plan ul{margin:0;padding-left:20px;display:grid;gap:6px;flex:1}
+.plan .btn{width:100%}
+.plan:not(.best) .btn{border-color:var(--ink);color:var(--ink)}
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:32px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600;font-size:18px;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";font-size:24px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{padding-bottom:16px;color:var(--mute)}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.lead form{background:#fff;color:var(--dark);border-radius:14px;padding:24px;display:grid;gap:14px}
+.lead form input{background:#fff;color:var(--dark);border-color:#8a826c}
+.lead form label{color:var(--dark)}
+.ok{background:#fff8d6;border:1.5px solid var(--dark);border-radius:10px;padding:16px;display:grid;gap:10px}
+.ok pre{margin:0;white-space:pre-wrap;font:14px/1.5 Barlow,sans-serif}
+footer{background:var(--dark);color:#d8d1bf;font-size:15px}
+footer .wrap{display:flex;gap:16px 40px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:860px){.head,.bill,.calc,.faq,.lead{grid-template-columns:minmax(0,1fr)}.chart{border-right:0;border-bottom:1px dashed var(--line)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.steps,.plans{grid-template-columns:minmax(0,1fr)}.feat{grid-template-columns:repeat(2,minmax(0,1fr))}.step{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}.step svg{height:100px;margin:0}}
+@media(max-width:640px){.v{display:none}.col.max .v{display:block}.plot{height:200px}.links{display:none}.feat{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.fig strong{font-size:28px}.step{grid-template-columns:minmax(0,1fr)}.step svg{height:110px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.b,.avg{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band sun">
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="#topo" id="topo">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="#fff" stroke="#17150f" stroke-width="2.5"/><path d="M7 20a10 10 0 0 1 20 0" fill="none" stroke="#17150f" stroke-width="2" stroke-dasharray="2 3"/><path d="M17 20 L23 11" stroke="#d7381f" stroke-width="3" stroke-linecap="round"/><circle cx="17" cy="20" r="2.6" fill="#17150f"/></svg>
+        Conta Clara
+      </a>
+      <div class="links">
+        <a href="#como">Como funciona</a>
+        <a href="#calculadora">Calculadora</a>
+        <a href="#recursos">Recursos</a>
+        <a href="#planos">Planos</a>
+        <a href="#perguntas">Perguntas</a>
+      </div>
+      <a class="btn pri" href="#demo">Pedir demonstração</a>
+    </nav>
+
+    <div class="head">
+      <h1>A conta de luz de cada apartamento, calculada e explicada</h1>
+      <div>
+        <p>O Conta Clara lê o medidor de cada unidade, calcula o valor com ICMS e iluminação pública e mostra ao síndico, mês a mês, quem está gastando acima da média.</p>
+        <div class="cta">
+          <a class="btn pri" href="#demo">Pedir demonstração</a>
+          <a class="btn sec" href="#calculadora">Simular uma conta</a>
+        </div>
+      </div>
+    </div>
+
+    <section class="bill" aria-label="Exemplo de relatório anual">
+      <div class="chart">
+        <div class="bar-top">
+          <b id="ttl">Relatório anual · Imóvel 101</b>
+          <div class="seg" role="group" aria-label="Escolher imóvel">
+            <button type="button" data-im="101" aria-pressed="true">Imóvel 101</button>
+            <button type="button" data-im="102" aria-pressed="false">Imóvel 102</button>
+          </div>
+        </div>
+        <div class="plot" id="plot"></div>
+        <div class="months" id="months"></div>
+        <div class="key"><span><i></i>Dentro da média</span><span><i class="r"></i>Acima da média</span><span><i class="s"></i>Isenta (menos de 90 kWh)</span><span><i class="a"></i><span id="avgk">Média</span></span></div>
+      </div>
+      <div class="figs" id="figs"></div>
+    </section>
+    <p class="note">Dados de exemplo: Residencial Palmas, 12 meses de 2026, com tarifa de R$ 0,92/kWh.</p>
+  </div>
+</header>
+
+<section class="band" id="como">
+  <div class="wrap">
+    <h2>Da leitura do medidor ao relatório em três passos</h2>
+    <div class="steps">
+      <article class="step">
+        <svg viewBox="0 0 220 120" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <rect x="40" y="10" width="140" height="100" rx="14" fill="#ffcf33" stroke="currentColor" stroke-width="2.5"/>
+          <rect x="58" y="30" width="104" height="34" rx="4" fill="#17150f"/>
+          <g font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="24" fill="#ffcf33" text-anchor="middle"><text x="73" y="55">0</text><text x="91" y="55">2</text><text x="110" y="55">5</text><text x="129" y="55">8</text><text x="147" y="55" fill="#ff6a4d">0</text></g>
+          <text x="110" y="92" font-family="Barlow,sans-serif" font-size="14" fill="#17150f" text-anchor="middle" font-weight="600">kWh</text>
+        </svg>
+        <div><h3>Lance a leitura</h3><p>Digite a leitura atual de cada unidade. Leitura menor que a do mês anterior é recusada na hora, com o motivo.</p></div>
+      </article>
+      <article class="step">
+        <svg viewBox="0 0 220 120" aria-hidden="true">
+          <path d="M60 8h100v104l-10-7-10 7-10-7-10 7-10-7-10 7-10-7-10 7-10-7z" fill="var(--card)" stroke="currentColor" stroke-width="2.5"/>
+          <g stroke="var(--mute)" stroke-width="3" stroke-linecap="round"><path d="M74 28h40M74 44h52M74 60h34"/></g>
+          <g stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M134 28h12M136 44h10M138 60h8"/></g>
+          <path d="M74 80h72" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>
+          <path d="M112 94h34" stroke="#d7381f" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <div><h3>O cálculo sai sozinho</h3><p>Consumo × tarifa, mais 2,5% de iluminação pública e 22% de ICMS. Abaixo de 90 kWh a unidade paga só a energia.</p></div>
+      </article>
+      <article class="step">
+        <svg viewBox="0 0 220 120" aria-hidden="true">
+          <rect x="44" y="10" width="132" height="100" rx="8" fill="var(--card)" stroke="currentColor" stroke-width="2.5"/>
+          <g fill="currentColor"><rect x="62" y="64" width="12" height="32" rx="2"/><rect x="80" y="56" width="12" height="40" rx="2"/><rect x="116" y="70" width="12" height="26" rx="2"/><rect x="134" y="60" width="12" height="36" rx="2"/></g>
+          <rect x="98" y="34" width="12" height="62" rx="2" fill="#d7381f"/><rect x="152" y="40" width="12" height="56" rx="2" fill="#d7381f"/>
+          <path d="M56 54h112" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/>
+        </svg>
+        <div><h3>Veja quem passou da média</h3><p>Relatório dos últimos 12 meses por unidade, com média, conta mais cara e a lista das contas acima da média.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="calculadora" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>Simule a conta de uma unidade</h2>
+    <p style="color:var(--mute);margin-top:10px;max-width:40em">É o mesmo cálculo que o Conta Clara faz para cada apartamento, todo mês.</p>
+    <div class="calc">
+      <div class="form">
+        <div class="two">
+          <div><label for="ant">Leitura anterior (kWh)</label><input id="ant" type="number" inputmode="numeric" min="0" value="2430"></div>
+          <div><label for="atu">Leitura atual (kWh)</label><input id="atu" type="number" inputmode="numeric" min="0" value="2580"></div>
+        </div>
+        <div>
+          <label id="pl">Consumos típicos</label>
+          <div class="presets" role="group" aria-labelledby="pl">
+            <button type="button" class="chip" data-k="80">Quitinete · 80 kWh</button>
+            <button type="button" class="chip" data-k="150">Apartamento · 150 kWh</button>
+            <button type="button" class="chip" data-k="260">Cobertura · 260 kWh</button>
+          </div>
+        </div>
+        <p class="err" id="err" role="alert"></p>
+      </div>
+      <div class="rec" aria-live="polite">
+        <table><tbody id="rec"></tbody></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="recursos">
+  <div class="wrap">
+    <h2>Tudo o que o síndico precisa para fechar o mês</h2>
+    <div class="feat" id="feat"></div>
+  </div>
+</section>
+
+<section class="band" id="planos" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>Planos mensais, sem fidelidade</h2>
+    <div class="plans" id="plans"></div>
+    <p class="note">Valores de exemplo, para ajustar antes de publicar.</p>
+  </div>
+</section>
+
+<section class="band" id="perguntas">
+  <div class="wrap faq">
+    <div>
+      <h2>Perguntas frequentes</h2>
+      <p style="color:var(--mute);margin-top:12px">Não achou sua dúvida? Peça uma demonstração e mostramos o sistema com os dados do seu prédio.</p>
+    </div>
+    <div id="faq"></div>
+  </div>
+</section>
+
+<section class="band sun" id="demo">
+  <div class="wrap lead">
+    <div>
+      <h2>Veja o relatório do seu condomínio</h2>
+      <p style="font-size:18px;margin-top:14px;max-width:30em">Mande os dados do prédio e preparamos uma demonstração com as suas unidades.</p>
+    </div>
+    <form id="f" novalidate>
+      <div><label for="nome">Seu nome</label><input id="nome" autocomplete="name" required></div>
+      <div><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required></div>
+      <div class="two">
+        <div><label for="cond">Condomínio</label><input id="cond" required></div>
+        <div><label for="un">Unidades</label><input id="un" type="number" inputmode="numeric" min="1" value="40"></div>
+      </div>
+      <p class="err" id="ferr" role="alert"></p>
+      <button class="btn pri" type="submit">Quero uma demonstração</button>
+      <div id="ok" hidden></div>
+    </form>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <div><b style="color:#fff">Conta Clara</b><br>Gestão de contas de energia para condomínios.</div>
+    <div>Contato e envio do formulário ainda não configurados nesta versão.</div>
+  </div>
+</footer>
+
+<script>
+{
+const TARIFA = 0.92, ILUM = 0.025, ICMS = 0.22, ISENCAO = 90;
+const MESES = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const IMOVEIS = {
+  101: [1000,1150,1290,1440,1520,1600,1710,1840,1960,2100,2260,2430,2580],
+  102: [500,560,640,710,790,850,930,1000,1080,1150,1230,1300,1380]
+};
+const brl = v => v.toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const conta = (a, b) => {
+  const kwh = b - a, energia = kwh * TARIFA, isenta = kwh < ISENCAO;
+  const ilum = isenta ? 0 : energia * ILUM;
+  const icms = isenta ? 0 : (energia + ilum) * ICMS;
+  return {kwh, energia, ilum, icms, isenta, total: energia + ilum + icms};
+};
+
+const plot = document.getElementById('plot');
+document.getElementById('months').innerHTML = MESES.map(m => `<span>${m}</span>`).join('');
+
+function render(id) {
+  const l = IMOVEIS[id];
+  const cs = l.slice(1).map((v, i) => conta(l[i], v));
+  const tot = cs.reduce((s, c) => s + c.total, 0), kwh = cs.reduce((s, c) => s + c.kwh, 0);
+  const avg = tot / cs.length;
+  const iMax = cs.reduce((m, c, i) => c.total > cs[m].total ? i : m, 0);
+  const top = Math.ceil(cs[iMax].total * 1.18 / 20) * 20;
+  const acima = cs.filter(c => c.total > avg).length;
+  plot.innerHTML = cs.map((c, i) => {
+    const h = c.total / top * 100;
+    const cls = ['col', c.total > avg ? 'up' : '', c.isenta ? 'ise' : '', i === iMax ? 'max' : ''].join(' ');
+    return `<div class="${cls}" title="${MESES[i]}: ${c.kwh} kWh, ${brl(c.total)}"><div class="b" style="height:${h}%"></div><span class="v" style="bottom:calc(${h}% + 4px)">${Math.round(c.total)}</span></div>`;
+  }).join('') + `<div class="avg" style="bottom:${avg / top * 100}%"></div>`;
+  document.getElementById('avgk').textContent = `Média ${brl(avg)}`;
+  document.getElementById('ttl').textContent = `Relatório anual · Imóvel ${id}`;
+  const isentas = cs.filter(c => c.isenta).length;
+  document.getElementById('figs').innerHTML = [
+    ['Valor no ano', brl(tot), `${kwh.toLocaleString('pt-BR')} kWh consumidos`, ''],
+    ['Média mensal', brl(avg), isentas ? `${isentas} de 12 contas isentas` : 'nenhuma conta isenta', ''],
+    ['Conta mais cara', brl(cs[iMax].total), `${MESES[iMax]}/2026 · ${cs[iMax].kwh} kWh`, 'hot'],
+    ['Acima da média', `${acima} meses`, 'entram no relatório do síndico', '']
+  ].map(([a, b, c, k]) => `<div class="fig ${k}"><small>${a}</small><strong>${b}</strong><em>${c}</em></div>`).join('');
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.im === String(id)));
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => render(b.dataset.im)));
+render(101);
+
+const ant = document.getElementById('ant'), atu = document.getElementById('atu');
+function calc() {
+  const a = Number(ant.value), b = Number(atu.value), err = document.getElementById('err'), rec = document.getElementById('rec');
+  if (ant.value === '' || atu.value === '') { err.textContent = 'Preencha as duas leituras.'; rec.innerHTML = ''; return; }
+  if (a < 0) { err.textContent = 'A leitura anterior não pode ser negativa.'; rec.innerHTML = ''; return; }
+  if (b < a) { err.textContent = `A leitura atual (${b}) não pode ser menor que a anterior (${a}).`; rec.innerHTML = ''; return; }
+  err.textContent = '';
+  const c = conta(a, b);
+  const rows = [
+    ['Consumo', `${b} − ${a}`, `${c.kwh.toLocaleString('pt-BR')} kWh`],
+    ['Energia', `${c.kwh} kWh × ${brl(TARIFA)}`, brl(c.energia)],
+    ['Iluminação pública', c.isenta ? 'isenta abaixo de 90 kWh' : '2,5% da energia', brl(c.ilum)],
+    ['ICMS', c.isenta ? 'isento abaixo de 90 kWh' : '22% sobre energia + iluminação', brl(c.icms)]
+  ];
+  rec.innerHTML = rows.map(([n, d, v]) => `<tr><td>${n}<span>${d}</span></td><td>${v}</td></tr>`).join('') +
+    `<tr class="tot"><td>Valor a pagar ${c.isenta ? '<span class="tag">Isenta</span>' : ''}</td><td>${brl(c.total)}</td></tr>`;
+}
+[ant, atu].forEach(i => i.addEventListener('input', calc));
+document.querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { atu.value = (Number(ant.value) || 0) + Number(b.dataset.k); calc(); }));
+calc();
+
+const ico = d => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+document.getElementById('feat').innerHTML = [
+  ['Relatório anual', 'Os 12 meses de cada unidade com consumo, valor, total do ano, média e a conta mais cara.', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+  ['Contas acima da média', 'Lista pronta das contas que passaram da média do período, para conversar com o morador.', '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>'],
+  ['Histórico sempre em dia', 'Guarda os últimos 12 meses. Ao lançar o 13º, o mês mais antigo sai sozinho.', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+  ['Comparação entre meses', 'Coloque duas contas lado a lado e veja na hora qual saiu mais cara.', '<path d="M8 3v18M16 3v18M3 8h5M16 16h5"/>'],
+  ['Leituras validadas', 'Recusa leitura negativa ou menor que a anterior e diz o porquê, antes de virar cobrança errada.', '<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/>'],
+  ['Várias unidades', 'Cada apartamento tem seu código de registro, sem duplicidade, dentro do mesmo condomínio.', '<path d="M4 21V5l8-3 8 3v16M9 21v-4h6v4M8 9h2M14 9h2M8 13h2M14 13h2"/>']
+].map(([t, p, d]) => `<div><h3>${ico(d)}${t}</h3><p>${p}</p></div>`).join('');
+
+document.getElementById('plans').innerHTML = [
+  ['Síndico', 49, 'Para prédios pequenos', ['Até 20 unidades', 'Relatório anual e média', 'Calculadora de conta'], ''],
+  ['Condomínio', 129, 'O mais escolhido', ['Até 80 unidades', 'Contas acima da média', 'Comparação entre meses', 'Histórico de 12 meses'], 'best'],
+  ['Administradora', 299, 'Para quem cuida de vários prédios', ['Unidades ilimitadas', 'Vários condomínios', 'Tudo do plano Condomínio'], '']
+].map(([n, v, s, it, k]) => `<article class="plan ${k}"><div><h3>${n}</h3><p style="opacity:.8">${s}</p></div><div class="price">R$ ${v}<small>/mês</small></div><ul>${it.map(i => `<li>${i}</li>`).join('')}</ul><a class="btn ${k ? 'pri' : 'sec'}" href="#demo">Começar com ${n}</a></article>`).join('');
+
+document.getElementById('faq').innerHTML = [
+  ['Como o valor da conta é calculado?', 'Consumo (leitura atual menos a anterior) vezes R$ 0,92 por kWh. Sobre a energia entram 2,5% de iluminação pública, e sobre energia mais iluminação, 22% de ICMS.'],
+  ['Quando a unidade fica isenta?', 'Quando consome menos de 90 kWh no mês. Nesse caso ela paga só a energia, sem iluminação pública e sem ICMS.'],
+  ['Quantos meses ficam guardados?', 'Os 12 últimos de cada unidade. Ao lançar uma conta nova, a mais antiga é descartada automaticamente.'],
+  ['E se alguém digitar a leitura errada?', 'O sistema não aceita leitura negativa nem leitura menor que a do mês anterior, e mostra a mensagem explicando o erro.'],
+  ['Posso cadastrar todas as unidades do prédio?', 'Sim. Cada imóvel tem um código de registro único dentro do condomínio; códigos repetidos são recusados.']
+].map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('f').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = id => document.getElementById(id).value.trim();
+  const ferr = document.getElementById('ferr'), ok = document.getElementById('ok');
+  if (!v('nome') || !v('cond')) { ferr.textContent = 'Preencha seu nome e o condomínio.'; return; }
+  if (!/^\S+@\S+\.\S+$/.test(v('email'))) { ferr.textContent = 'Confira o e-mail.'; return; }
+  ferr.textContent = '';
+  const txt = `Pedido de demonstração\nNome: ${v('nome')}\nE-mail: ${v('email')}\nCondomínio: ${v('cond')}\nUnidades: ${v('un') || '—'}`;
+  ok.hidden = false;
+  ok.innerHTML = `<div class="ok"><b>Pedido pronto, mas ainda não enviado</b><pre>${esc(txt)}</pre><p style="font-size:14px">O envio automático ainda não foi ligado nesta página. Copie o pedido e mande pelo canal de contato.</p><button type="button" class="btn sec" id="cp">Copiar pedido</button></div>`;
+  document.getElementById('cp').addEventListener('click', ev => {
+    navigator.clipboard.writeText(txt).then(() => { ev.target.textContent = 'Copiado'; }, () => { ev.target.textContent = 'Não foi possível copiar'; });
+  });
+});
+}
+</script>
+</body>
+</html>
